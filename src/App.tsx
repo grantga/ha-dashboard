@@ -2,7 +2,13 @@ import { ThemeProvider, CssBaseline, Box, Typography, Button } from '@mui/materi
 import RefreshIcon from '@mui/icons-material/Refresh';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import { HassConnect } from '@hakit/core';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import BasementPage from './pages/Basement';
+import HousesPage from './pages/Houses';
+import SeattlePage from './pages/Seattle';
+import SuncadiaPage from './pages/Suncadia';
+import RoomPage from './pages/Room';
+import { HA_URL } from './lib/haUrl';
 import { darkTheme, lightTheme } from './theme';
 import { useState, useMemo, useCallback } from 'react';
 import { ThemeContext, type ThemeMode } from './contexts/ThemeContext';
@@ -52,12 +58,27 @@ function App() {
 
   const renderError = useCallback(() => <ReconnectionStatus />, []);
 
+  // Served from gus-pi root by default; a /local/<folder>/ build sets
+  // VITE_BASE accordingly and the router follows it.
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || undefined;
+
   return (
-    <HassConnect hassUrl={import.meta.env.VITE_HA_URL} options={{ renderError }}>
+    <HassConnect hassUrl={HA_URL} options={{ renderError }}>
       <ThemeContext.Provider value={{ mode, toggleTheme }}>
         <ThemeProvider theme={theme}>
           <CssBaseline />
-          <BasementPage />
+          <BrowserRouter basename={basename}>
+            <Routes>
+              <Route path='/' element={<HousesPage />} />
+              <Route path='/seattle' element={<SeattlePage />} />
+              <Route path='/seattle/rooms/:roomId' element={<RoomPage />} />
+              <Route path='/seattle/basement' element={<BasementPage />} />
+              {/* Full-screen wall-iPad remote: no nav chrome. */}
+              <Route path='/basement' element={<BasementPage />} />
+              <Route path='/suncadia' element={<SuncadiaPage />} />
+              <Route path='*' element={<Navigate to='/' replace />} />
+            </Routes>
+          </BrowserRouter>
         </ThemeProvider>
       </ThemeContext.Provider>
     </HassConnect>
