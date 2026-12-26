@@ -1,13 +1,13 @@
 {
-  "name": "Basement Dashboard",
-  "short_name": "Basement",
-  "description": "Home Assistant Basement Dashboard",
+  "name": "Gardner Homes",
+  "short_name": "Homes",
+  "description": "Seattle and Suncadia home dashboard",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#121212",
   "theme_color": "#1976d2",
-  "orientation": "landscape",
+  "orientation": "any",
   "icons": [
     {
       "src": "icons/icon-192.png",

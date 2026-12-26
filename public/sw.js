@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-const CACHE_NAME = 'ha-dashboard-v8';
+const CACHE_NAME = 'ha-dashboard-v9';
 const BASE_PATH = new URL('./', self.location).pathname;
 
 const STATIC_ASSETS = ['index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
