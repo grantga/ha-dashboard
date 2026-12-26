@@ -11,6 +11,7 @@ import LightEntityControl from '../components/LightEntityControl';
 import DashboardCard from '../components/DashboardCard';
 import ModeToggle from '../components/ModeToggle';
 import MovieMode from '../components/MovieMode';
+import { useService, type EntityName } from '@hakit/core';
 
 export default function BasementPage() {
   const { value: mode, setValue: setMode, loadingValue: loadMode } = useSelectEntityMode('select.orei_uhd_401mv_multiview_mode');
@@ -21,6 +22,13 @@ export default function BasementPage() {
   } = useSelectEntityMode('select.orei_uhd_401mv_triple_mode');
   const { value: quadMode, setValue: setQuadMode, loadingValue: loadingQuad } = useSelectEntityMode('select.orei_uhd_401mv_quad_mode');
   const { value: pbpMode, setValue: setPbpMode, loadingValue: loadingPbp } = useSelectEntityMode('select.orei_uhd_401mv_pbp_mode');
+
+  // Projector image processing: Fast (low lag) for multiview/gaming,
+  // Fine (best quality) for movies. HA scripts drive the Epson over
+  // ESC/VP21; see scripts.yaml projector_processing_fast/fine.
+  const scriptService = useService('script') as unknown as {
+    turnOn: (args: { target: EntityName }) => Promise<void>;
+  };
 
   // Receiver control for input switching
   const { setSource, value: receiverState, currentSource } = useMediaPlayer('media_player.rx_v6a_bf8066');
@@ -46,11 +54,15 @@ export default function BasementPage() {
     setModeLoading(true);
     setAppMode(newMode);
 
-    // Switch receiver input based on mode
+    // Switch receiver input based on mode, and projector processing
+    // with it: multiview gets Fast (low input lag for Xbox), movie
+    // mode puts Fine back.
     if (newMode === 'movie') {
       await setSource('Movie Room');
+      scriptService.turnOn({ target: 'script.projector_processing_fine' as EntityName }).catch(() => {});
     } else {
       await setSource('HDMI1 multi');
+      scriptService.turnOn({ target: 'script.projector_processing_fast' as EntityName }).catch(() => {});
     }
 
     setModeLoading(false);
